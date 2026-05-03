@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
-import { BlobNotFoundError, head, put } from '@vercel/blob'
+import { BlobNotFoundError, get, put } from '@vercel/blob'
 
 export function createProjectStore(options = {}) {
   const token = normalizeToken(options.blobToken ?? process.env.BLOB_READ_WRITE_TOKEN)
@@ -139,16 +139,20 @@ export class BlobStore {
 
 async function readJsonBlob(pathname, token) {
   try {
-    const metadata = await head(pathname, { token })
-    const response = await fetch(metadata.downloadUrl, {
-      cache: 'no-store',
+    const result = await get(pathname, {
+      access: 'private',
+      token,
+      useCache: false,
     })
 
-    if (!response.ok) {
-      throw new Error(`Blob fetch failed with status ${response.status}`)
+    if (!result) {
+      const notFound = new Error(`Blob not found for ${pathname}`)
+      notFound.code = 'ENOENT'
+      throw notFound
     }
 
-    return response.json()
+    const content = await new Response(result.stream).text()
+    return JSON.parse(content)
   } catch (error) {
     if (error instanceof BlobNotFoundError) {
       const notFound = new Error(`Blob not found for ${pathname}`)
