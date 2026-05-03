@@ -6,7 +6,7 @@ import path from 'node:path'
 import JSZip from 'jszip'
 
 import { buildProjectZip } from '../src/lib/export.js'
-import { FileStore } from '../src/lib/storage.js'
+import { createProjectStore, FileStore } from '../src/lib/storage.js'
 
 test('FileStore can round-trip bundle content', async () => {
   const rootDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sqd-ai-store-'))
@@ -24,6 +24,33 @@ test('FileStore can round-trip bundle content', async () => {
   assert.deepEqual(files, ['README.md', 'src/index.ts'])
   assert.equal(bundle['README.md'], '# test\n')
   assert.match(bundle['src/index.ts'], /console\.log/)
+})
+
+test('createProjectStore requires Vercel Blob token on Vercel', () => {
+  const previousVercel = process.env.VERCEL
+  const previousBlobToken = process.env.BLOB_READ_WRITE_TOKEN
+
+  process.env.VERCEL = '1'
+  delete process.env.BLOB_READ_WRITE_TOKEN
+
+  try {
+    assert.throws(
+      () => createProjectStore({ blobToken: '   ' }),
+      (error) => error.code === 'missing_blob_token',
+    )
+  } finally {
+    if (previousVercel === undefined) {
+      delete process.env.VERCEL
+    } else {
+      process.env.VERCEL = previousVercel
+    }
+
+    if (previousBlobToken === undefined) {
+      delete process.env.BLOB_READ_WRITE_TOKEN
+    } else {
+      process.env.BLOB_READ_WRITE_TOKEN = previousBlobToken
+    }
+  }
 })
 
 test('buildProjectZip creates a downloadable starter archive', async () => {

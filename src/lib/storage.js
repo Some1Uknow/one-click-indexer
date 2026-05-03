@@ -3,14 +3,31 @@ import path from 'node:path'
 import { BlobNotFoundError, head, put } from '@vercel/blob'
 
 export function createProjectStore(options = {}) {
-  const token = options.blobToken ?? process.env.BLOB_READ_WRITE_TOKEN
+  const token = normalizeToken(options.blobToken ?? process.env.BLOB_READ_WRITE_TOKEN)
 
   if (token) {
     return new BlobStore({ token })
   }
 
+  if (process.env.VERCEL) {
+    const error = new Error(
+      'BLOB_READ_WRITE_TOKEN is required for durable project storage on Vercel. Link Vercel Blob to this project or set BLOB_READ_WRITE_TOKEN for the current deployment environment.',
+    )
+    error.code = 'missing_blob_token'
+    error.status = 500
+    throw error
+  }
+
   const rootDir = options.rootDir ?? path.join(process.cwd(), '.data')
   return new FileStore(rootDir)
+}
+
+function normalizeToken(token) {
+  if (typeof token !== 'string') {
+    return ''
+  }
+
+  return token.trim()
 }
 
 export class FileStore {

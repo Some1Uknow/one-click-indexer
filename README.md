@@ -75,7 +75,7 @@ npm run build
 npm start
 ```
 
-On Vercel, set `BLOB_READ_WRITE_TOKEN` so project storage uses Vercel Blob instead of the local filesystem fallback.
+On Vercel, set `BLOB_READ_WRITE_TOKEN` so project storage uses Vercel Blob. If the token is not set, the app falls back to `/tmp/sqd-ai-data`, which avoids read-only filesystem errors but is ephemeral and can disappear between serverless invocations.
 
 ## Export
 
@@ -98,4 +98,4 @@ npm test
 
 - The app is optimized for Solana programs.
 - The generated starter is intentionally conservative: it aims to work for common real-world programs, not every possible edge case.
-- Local file storage is used only as a dev fallback when `BLOB_READ_WRITE_TOKEN` is not set.
+- Local file storage is used only as a dev fallback when `BLOB_READ_WRITE_TOKEN` is not set. In Vercel serverless, that fallback is `/tmp/sqd-ai-data`; use Vercel Blob for durable projects and exports.
