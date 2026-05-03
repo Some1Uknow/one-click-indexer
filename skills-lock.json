@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "pipes-sdk": {
+      "source": "subsquid-labs/skills",
+      "sourceType": "github",
+      "skillPath": "pipes-sdk/SKILL.md",
+      "computedHash": "6e81e07d2f801e8d4ef9fbc129d70816309372c5b1e4af8efe795edba05cebed"
+    },
+    "portal": {
+      "source": "subsquid-labs/skills",
+      "sourceType": "github",
+      "skillPath": "portal/SKILL.md",
+      "computedHash": "d833cbf654eaea63922a8b4e0fc30c84f0331b8f427fac3854cb255df2fedb74"
+    }
+  }
+}
